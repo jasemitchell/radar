@@ -6611,7 +6611,7 @@
 		)
 		(fill yes)
 		(layer "F.Cu")
-		(uuid "87b2408b-0b39-44da-ba48-5037b6521ec3")
+		(uuid "9a3b0ba3-6d7c-4a23-95b5-5bb39fc5d593")
 	)
 	(gr_circle
 		(center 149.2 111.5)
@@ -6622,7 +6622,7 @@
 		)
 		(fill yes)
 		(layer "F.Cu")
-		(uuid "601416bc-2346-4876-978c-cf4c8fd08c84")
+		(uuid "0c3d0e42-a627-4567-8a46-09ff55eae448")
 	)
 	(gr_rect
 		(start 109 72)
@@ -6635,32 +6635,43 @@
 		(layer "Edge.Cuts")
 		(uuid "07130fe7-5dd8-4543-9b13-f33a0ef86b1b")
 	)
+	(gr_text "Jason Mitchell"
+		(at 119.5 106.6 0)
+		(layer "F.Cu")
+		(uuid "b090e427-851a-4f51-bd72-724cf8ad20b1")
+		(effects
+			(font
+				(size 1 0.75)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Student ID 23118285"
+		(at 119.5 109.1 0)
+		(layer "F.Cu")
+		(uuid "fcdada93-1681-47eb-9141-6887961037de")
+		(effects
+			(font
+				(size 1 0.75)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "3rd Year: FMCW Radar"
+		(at 119.5 111.6 0)
+		(layer "F.Cu")
+		(uuid "f478d326-cf6d-4be2-9642-8080eade2fe9")
+		(effects
+			(font
+				(size 1 0.75)
+				(thickness 0.3)
+			)
+		)
+	)
 	(gr_text "DAC"
 		(at 114.6 77.2 0)
 		(layer "F.Cu")
-		(uuid "6ad42c09-a187-4754-bd36-11368ff9863f")
-		(effects
-			(font
-				(size 1.2 1)
-				(thickness 0.3)
-			)
-		)
-	)
-	(gr_text "JM"
-		(at 118 110 0)
-		(layer "F.Cu")
-		(uuid "d5572f93-fb64-4ba1-b3e3-4be070152e24")
-		(effects
-			(font
-				(size 1.2 1)
-				(thickness 0.3)
-			)
-		)
-	)
-	(gr_text "IF AMP v2"
-		(at 118 112.6 0)
-		(layer "F.Cu")
-		(uuid "adc13b9d-25c1-4b76-8e49-f641ab660c0d")
+		(uuid "c5b93ccc-088f-4ea5-aeb8-ba86ad416fdc")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6671,7 +6682,7 @@
 	(gr_text "PYNQ"
 		(at 118 116.8 0)
 		(layer "F.Cu")
-		(uuid "c19d675c-ffce-4950-9526-a0ff2817f0f6")
+		(uuid "d686e818-d476-4200-8a13-f3f7e3e0beff")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6682,7 +6693,7 @@
 	(gr_text "G"
 		(at 120.16 74.95 0)
 		(layer "F.Cu")
-		(uuid "0f483933-114d-4d77-9763-d5d83759030e")
+		(uuid "e402b84f-fd34-4919-b96d-24fe804bb720")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6693,7 +6704,7 @@
 	(gr_text "V"
 		(at 122.7 74.95 0)
 		(layer "F.Cu")
-		(uuid "3fd43ebf-fba3-4525-b2d3-0d512b5247fd")
+		(uuid "c43357fc-32ab-45e7-a5b7-145c75bb5e07")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6704,7 +6715,7 @@
 	(gr_text "V"
 		(at 126.38 74.95 0)
 		(layer "F.Cu")
-		(uuid "e3be8058-6f0b-4095-a999-da31c3ba99ba")
+		(uuid "c1bfc312-9184-4614-ae8c-b1b09f407db4")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6715,7 +6726,7 @@
 	(gr_text "G"
 		(at 128.92 74.95 0)
 		(layer "F.Cu")
-		(uuid "c3388ce4-2a1c-457e-a45e-c5087e99d0b3")
+		(uuid "99acbff2-d062-42dc-892f-0c481615ba9c")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6726,7 +6737,7 @@
 	(gr_text "I"
 		(at 131.46 74.95 0)
 		(layer "F.Cu")
-		(uuid "30238b2b-04bc-4988-b5b6-8f385e3f5ffd")
+		(uuid "48115a5c-c22b-4eab-b65e-dd2d5cad53de")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6737,7 +6748,7 @@
 	(gr_text "I"
 		(at 132.729999 119.1 0)
 		(layer "F.Cu")
-		(uuid "26e119ac-1a54-4f6f-b4f6-add07e83cb74")
+		(uuid "bf62b378-9ced-4ad8-ae21-c87370d541cc")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6748,7 +6759,7 @@
 	(gr_text "+"
 		(at 134 74.95 0)
 		(layer "F.Cu")
-		(uuid "b2645629-944c-456b-a30d-439c62429805")
+		(uuid "74bdd8e2-6bfa-407d-9587-0bc14b20e2b6")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6759,7 +6770,7 @@
 	(gr_text "Q"
 		(at 135.27 119.1 0)
 		(layer "F.Cu")
-		(uuid "5898724a-4483-45c2-83e7-7cf4d32eef74")
+		(uuid "1eb11cd5-2baa-45fa-9eb3-480dc64d7387")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6770,7 +6781,7 @@
 	(gr_text "Q"
 		(at 136.54 74.95 0)
 		(layer "F.Cu")
-		(uuid "6f1e3add-d3db-4b60-90be-b77563f008cd")
+		(uuid "f166eb59-f2e2-4091-843c-96c2a1db9533")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6781,7 +6792,7 @@
 	(gr_text "G"
 		(at 137.81 119.1 0)
 		(layer "F.Cu")
-		(uuid "f31a1e88-0553-4d5b-8e5e-8feb4e05ed99")
+		(uuid "50b14663-ae7b-431e-80b0-e5739594b2c7")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6792,7 +6803,7 @@
 	(gr_text "5"
 		(at 140.35 119.1 0)
 		(layer "F.Cu")
-		(uuid "095d8bfc-0b04-4849-a534-6d2ecf9b7b22")
+		(uuid "c6e0e0d3-55ec-4627-af8a-236983d912ba")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6803,7 +6814,7 @@
 	(gr_text "K-LC5"
 		(at 144 77.2 0)
 		(layer "F.Cu")
-		(uuid "b044af4a-174b-4f37-9812-38bbb38fd8b3")
+		(uuid "17716db5-3815-4ea3-bfff-74a3009667fc")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6814,7 +6825,7 @@
 	(gr_text "G=GND V=VCO"
 		(at 148.6 80.6 0)
 		(layer "F.Cu")
-		(uuid "9576e56b-3c57-4eff-97d1-54a0affaac5c")
+		(uuid "fd743bb7-24db-4597-bb25-d4db79f2f0c5")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6825,7 +6836,7 @@
 	(gr_text "+=3V3 5=+5V"
 		(at 148.6 83 0)
 		(layer "F.Cu")
-		(uuid "f5f44d35-000f-4060-8e96-8d23fd055c8b")
+		(uuid "99c733b7-d027-42b4-9989-5af5aff407c7")
 		(effects
 			(font
 				(size 1.2 1)

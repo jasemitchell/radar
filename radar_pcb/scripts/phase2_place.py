@@ -77,7 +77,8 @@ SHARED = {
 }
 U2_CENTRE = (40.2, 41.6)                    # pin 1 top left
 
-# Copper text on F.Cu: (text, x, y). Height 1.2 mm, stroke 0.3 mm (the minimum track width).
+# Copper text on F.Cu: (text, x, y[, height, width]). Default 1.2 x 1.0 mm, stroke 0.3 mm
+# (the minimum track width).
 TEXT_H, TEXT_W, TEXT_T = 1.2, 1.0, 0.3
 # Text boxes reach ~0.83 mm either side of centre: these keep 0.45 mm from the
 # connector pads and 2 mm from the board edge.
@@ -92,7 +93,10 @@ TEXTS = [
     ("DAC", 5.6, 5.2), ("K-LC5", 35.0, 5.2),
     ("G=GND V=VCO", 39.6, 8.6), ("+=3V3 5=+5V", 39.6, 11.0),
     ("PYNQ", 9.0, 44.8),
-    ("JM", 9.0, 38.0), ("IF AMP v2", 9.0, 40.6),
+    # name block, bottom left: smaller text so the longest line (~15 mm) fits the free corner
+    ("Jason Mitchell", 10.5, 34.6, 1.0, 0.75),
+    ("Student ID 23118285", 10.5, 37.1, 1.0, 0.75),
+    ("3rd Year: FMCW Radar", 10.5, 39.6, 1.0, 0.75),
 ]
 DOT_R = 0.4
 DOTS = [(19.8, 14.2), (40.2, 39.5)]        # pin-1 markers for U1 and U2
@@ -147,12 +151,12 @@ def clear_old_graphics(board):
     return old                      # caller keeps these alive (see phase1_setup.py)
 
 
-def add_text(board, text, x, y):
+def add_text(board, text, x, y, h=TEXT_H, w=TEXT_W):
     t = pcbnew.PCB_TEXT(board)
     t.SetText(text)
     t.SetLayer(pcbnew.F_Cu)
     t.SetPosition(at(x, y))
-    t.SetTextSize(pcbnew.VECTOR2I(MM(TEXT_W), MM(TEXT_H)))
+    t.SetTextSize(pcbnew.VECTOR2I(MM(w), MM(h)))
     t.SetTextThickness(MM(TEXT_T))
     t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
     t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
@@ -200,8 +204,8 @@ def main():
         sys.exit("Not placed: %s" % ", ".join(missing))
 
     old = clear_old_graphics(board)
-    for text, x, y in TEXTS:
-        add_text(board, text, x, y)
+    for entry in TEXTS:
+        add_text(board, *entry)
     for x, y in DOTS:
         add_dot(board, x, y)
 
