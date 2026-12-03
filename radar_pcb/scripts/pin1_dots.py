@@ -4,7 +4,7 @@ The lab wants each IC's orientation marked in copper. phase2_place.py adds the d
 it also re-places every footprint, so it must not be rerun once the board is routed. This
 touches only the dots: a copper circle within 3 mm of an IC's pin 1 that is not at its DOTS
 position is moved there, a missing dot is added, and any net KiCad gave a dot (it does when
-a track touches one) is cleared.
+a track touches one) is cleared. Zones are refilled if anything changed.
 
     /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
         scripts/pin1_dots.py [radar_pcb.kicad_pcb]
@@ -55,8 +55,11 @@ def main():
             changed = True
         if changed == before:
             print("%s: dot already at (%.2f, %.2f)" % (ref, x, y))
-    if changed and not pcbnew.SaveBoard(BOARD_FILE, board):
-        sys.exit("SaveBoard failed")
+    if changed:
+        board.BuildConnectivity()
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())      # the pour must clear the moved dot
+        if not pcbnew.SaveBoard(BOARD_FILE, board):
+            sys.exit("SaveBoard failed")
     sys.stdout.flush()
     os._exit(0)
 
