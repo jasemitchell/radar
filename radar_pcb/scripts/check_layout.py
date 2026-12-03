@@ -7,8 +7,8 @@ Run with KiCad's bundled Python from the project folder:
 
 Reports, in mm:
   1. B.Cu tracks: every B.Cu run (connected B.Cu track of one net), its length, the
-     segments over 5 mm, and the F.Cu signal tracks that cross over it (their return
-     current has to detour round the slot the run cuts in the plane).
+     segments over 5 mm (FAIL), and the F.Cu signal tracks that cross over it (NOTE: their
+     return current detours round the slot; section 2 says whether the plane is split).
   2. The GND planes: places where the B.Cu plane narrows below 2 mm (pieces joined to the
      rest only through such necks, and which parts sit above them), and every F.Cu pour
      region with the number of vias tying it to the plane.
@@ -62,9 +62,10 @@ ROUTED = [
 ] + [
     ("I st2 input R4 to -IN", "R4", "U1", "6", -DETOUR),
     ("Q st2 input R9 to -IN", "R9", "U1", "9", -DETOUR),
-    # Phase 2 accepted ~5 mm here: down the inside of U1's row (see check_placement.py)
-    ("I st1 input R2 to -IN", "R2", "U1", "2", -DETOUR),
-    ("Q st1 input R7 to -IN", "R7", "U1", "13", -DETOUR),
+    # Accepted in Phase 2: the input has to go down the inside of U1's row (pin 1's output
+    # leaves on the outside), round pin 1: about 2 mm more than the straight line.
+    ("I st1 input R2 to -IN", "R2", "U1", "2", -2.5),
+    ("Q st1 input R7 to -IN", "R7", "U1", "13", -2.5),
 ]
 PIN1 = [("U1", "1"), ("U2", "1")]
 PIN1_RADIUS = 3.0
@@ -149,6 +150,20 @@ class NetGraph:
                             self.link(e, a, math.dist(e, a))
                             self.link(e, b, math.dist(e, b))
 
+        for net, segs in tracks.items():          # a track running straight through a pad
+            for s in segs:
+                a, b = key(s.GetStart()), key(s.GetEnd())
+                for p in pads[net]:
+                    c = key(p.GetPosition())
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    L2 = dx * dx + dy * dy
+                    t = 0 if L2 == 0 else max(0, min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / L2))
+                    q = (a[0] + t * dx, a[1] + t * dy)
+                    if 0 < t < 1 and p.HitTest(pcbnew.VECTOR2I(int(q[0]), int(q[1])), 0):
+                        node = ("pad", p.GetParentFootprint().GetReference(), p.GetNumber())
+                        self.link(a, node, math.dist(a, q) + math.dist(q, c))
+                        self.link(b, node, math.dist(b, q) + math.dist(q, c))
+
     def link(self, a, b, w):
         self.adj[a].append((b, w))
         self.adj[b].append((a, w))
@@ -218,8 +233,10 @@ def check_b_cu(board):
                  min(y for _, y in xs), max(y for _, y in xs)))
         print("         longest segment %.1f mm (limit %.0f) %s" % (longest, B_CU_SEGMENT_LIMIT,
                                                                   mark(longest <= B_CU_SEGMENT_LIMIT)))
+        # Informational: a short hop exists to cross a signal. Whether the plane is actually
+        # split is measured in section 2.
         print("         F.Cu signals crossing over it: %s %s"
-              % (", ".join(sorted(crossings)) or "none", mark(not crossings)))
+              % (", ".join(sorted(crossings)) or "none", mark(not crossings, note=True)))
     print("  total B.Cu track: %.1f mm" % total)
 
 

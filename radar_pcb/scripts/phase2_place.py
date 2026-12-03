@@ -107,9 +107,9 @@ TEXTS = [
 ] + [(line, 11.05, 32.95 + i * PITCH) for i, line in enumerate(
     ["ID 23118285", "3RD YEAR", "FMCW RADAR", "IF AMP V2"])]
 DOT_R = 0.4
-# Pin-1 markers for U1 and U2. U1's sits just inside the channel next to pin 1: outside,
-# where it first was, it blocks the stage-1 input track.
-DOTS = [(23.0, 14.7), (40.2, 39.5)]
+# Pin-1 markers for U1 and U2. U1's sits outside the row, above-left of pin 1: the stage-1
+# input runs down the inside of the row from R2, so the channel corner must stay clear.
+DOTS = [(19.8, 14.45), (40.2, 39.5)]
 
 
 def at(x, y):
