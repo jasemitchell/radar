@@ -2,7 +2,7 @@
 
 The lab wants every through-hole pad (components, connectors, test pins) to be a
 1.0 mm hole in a 1.8 mm pad. This copies the stock KiCad footprints we use, changes
-only the through-hole pads, and saves them in radar_local.pretty next to the project.
+only the through-hole pads (size, and square thermal spokes), and saves them in radar_local.pretty next to the project.
 It also writes the project fp-lib-table entry (plain text: the API has no call for it).
 
 Run with KiCad's bundled Python from the project folder:
@@ -50,6 +50,9 @@ def make(stock_lib, stock_name, new_name):
             continue
         pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(MM(PAD), MM(PAD)))
         pad.SetDrillSize(pcbnew.VECTOR2I(MM(DRILL), MM(DRILL)))
+        # Square thermal spokes: the default 45 degrees on round pads runs into the next
+        # pin's 1 mm pour clearance at 2.54 mm pitch, leaving GND pins unconnected.
+        pad.SetThermalSpokeAngleDegrees(90)
     fp.SetFPID(pcbnew.LIB_ID(LIB_NAME, new_name))
     fp.SetLibDescription(fp.GetLibDescription() + " (copy of %s:%s with %.1f mm hole in %.1f mm pad)"
                          % (stock_lib, stock_name, DRILL, PAD))

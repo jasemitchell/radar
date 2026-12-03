@@ -54,6 +54,13 @@ CUSTOM_RULES = """(version 1)
     (condition "A.Type == 'Text'")
     (constraint text_thickness (min 0.4mm))
     (constraint text_height (min 1.6mm)))
+
+# Through-hole GND pins (U1 pin 11, J1-J4 GND) join the plane on B.Cu. The F.Cu pour cannot
+# reach them with two spokes between neighbouring pins, so it keeps clear of them instead.
+(rule "THT pads: B.Cu plane only"
+    (layer "F.Cu")
+    (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+    (constraint zone_connection none))
 """
 
 # Through-hole pad standard to report against (mm)
