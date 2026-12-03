@@ -1,0 +1,218 @@
+"""Phase 2: place every footprint, add copper text and pin-1 dots.
+
+Run with KiCad's bundled Python from the project folder (KiCad must be closed):
+
+    /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
+        scripts/phase2_place.py [radar_pcb.kicad_pcb]
+
+Coordinates below are board coordinates in mm: (0, 0) is the board's top-left corner,
+x to the right, y down, board 50 x 50. The I channel and shared parts are listed; each
+Q part is placed as the exact mirror image of its I partner about x = 25 (U1's centre line).
+Safe to rerun: it replaces the copper text and dots it made before.
+
+Floor plan (see the Phase 2 notes in the commit message for the routing plan):
+  top edge    J1 (VCO ramp) | J2 (K-LC5), pin 2 (VCC) on the centre line
+  centre      U1, pin 1 top left; I parts left, Q parts mirrored right
+  below U1    bias network on the centre line, output resistors under pins 7 and 8
+  bottom edge J4 (PYNQ) with I_OUT/Q_OUT either side of the centre line; LDO block bottom right
+"""
+import os
+import sys
+
+import pcbnew
+
+MM = pcbnew.FromMM
+BOARD_FILE = sys.argv[1] if len(sys.argv) > 1 else "radar_pcb.kicad_pcb"
+
+OX, OY = 109.0, 72.0     # board top-left corner in KiCad page coordinates
+CENTRE_X = 25.0          # U1's vertical centre line, the I/Q mirror axis
+
+# U1: pin 1 position. Rows are 7.62 mm apart, so U1 is centred on x = 25.
+U1_PIN1 = (CENTRE_X - 3.81, 15.8)
+
+# Headers: (ref, anchor pad, anchor position, direction in which pad numbers increase)
+HEADERS = [
+    ("J1", "1", (11.16, 5.2), "right"),   # 1 GND, 2 VCO: VCO pin faces J2 pin 5
+    ("J2", "2", (CENTRE_X, 5.2), "left"),  # 1 Q, 2 VCC, 3 I, 4 GND, 5 VCO: I/Q symmetric about VCC
+    ("J4", "4", (CENTRE_X - 1.27, 44.8), "left"),  # 4 I_OUT, 3 Q_OUT either side of centre; 2 GND, 1 +5V
+]
+
+# Two-pad parts: ref -> (x, y, pad, direction that pad faces from the part centre)
+I_SIDE = {
+    # Input: J2 pin 3 -> C1 -> R2 in a column above U1's left row; R1 loads I_IN to GND.
+    "R1": (19.5, 9.6, "1", "up"),      # 1k, pad 1 = I_IN
+    "C1": (21.6, 8.85, "1", "up"),     # 100n, pad 1 = I_IN
+    "R2": (21.6, 12.4, "2", "down"),   # 2.2k, pad 2 = -INA (track runs down U1's left row inside to pin 2)
+    # Stage 1 feedback, bridging pins 1 (OUTA) and 2 (-INA) on the outside of the row
+    "C2": (19.25, 17.07, "2", "up"),   # 33p, pad 2 = OUTA, pad 1 = -INA
+    "R3": (17.4, 17.07, "2", "up"),    # 100k, pad 2 = OUTA, pad 1 = -INA
+    # Stage 2 input, entering pin 6 (-INB) from the left
+    "C3": (14.78, 26.6, "1", "left"),  # 3.3n, pad 1 = OUTA (long track = low impedance)
+    "R4": (18.3, 26.6, "2", "right"),  # 100k, pad 2 = -INB
+    # Stage 2 feedback, bridging pins 6 (-INB) and 7 (OUTB)
+    "C4": (19.25, 29.77, "1", "up"),   # 33p, pad 1 = -INB
+    "R5": (17.4, 29.77, "1", "up"),    # 100k, pad 1 = -INB
+    # Output: pin 7 -> R13 -> J4 pin 4, C14 to GND near J4
+    "R13": (21.19, 34.4, "1", "up"),   # 100R, pad 1 = OUTB
+    "C14": (21.19, 39.6, "1", "up"),   # 1n, pad 1 = I_OUT
+}
+# I part -> Q part (Q stage 1 = amp D, pins 12-14; Q stage 2 = amp C, pins 8-10)
+MIRROR = {"R1": "R6", "C1": "C5", "R2": "R7", "C2": "C6", "R3": "R8", "C3": "C7",
+          "R4": "R9", "C4": "C9", "R5": "R10", "R13": "R14", "C14": "C13"}
+
+SHARED = {
+    # K-LC5 supply, straight below J2 pin 2 (VCC); VCC pads on the right, GND pads on the left
+    "C16": (CENTRE_X, 7.9, "1", "right"),   # 100n, nearest J2
+    "C15": (CENTRE_X, 11.0, "1", "right"),  # 10u
+    # U1 decoupling, outside pin 4 (VDD)
+    "C8": (18.25, 15.8 + 7.62, "1", "right"),
+    # Bias divider, on the centre line just below U1; the node is R11 pad 2 / C10 pad 1
+    "R11": (CENTRE_X, 34.4, "1", "up"),     # 560k, pad 1 = 3.3 V
+    "C10": (CENTRE_X, 37.7, "1", "up"),     # 1u, pad 1 = bias
+    "R12": (23.0, 38.0, "1", "up"),         # 560k, pad 1 = bias
+    # Power block, bottom right: J4 pin 1 (+5V) -> FB1 -> C11/U2 -> C12
+    "FB1": (34.8, 44.8, "2", "left"),       # pad 2 = +5V
+    "C11": (37.25, 43.4, "2", "up"),        # 1u, pad 2 = VIN, within 2 mm of U2 pin 3
+    "C12": (43.15, 41.4, "1", "up"),        # 1u, pad 1 = 3.3 V, within 2 mm of U2 pin 5
+}
+U2_CENTRE = (40.2, 41.6)                    # pin 1 top left
+
+# Copper text on F.Cu: (text, x, y). Height 1.2 mm, stroke 0.3 mm (the minimum track width).
+TEXT_H, TEXT_W, TEXT_T = 1.2, 1.0, 0.3
+# Text boxes reach ~0.83 mm either side of centre: these keep 0.45 mm from the
+# connector pads and 2 mm from the board edge.
+LABEL_Y_TOP, LABEL_Y_BOTTOM = 2.95, 47.1
+TEXTS = [
+    # one letter per connector pin; the legend explains them
+    ("G", 11.16, LABEL_Y_TOP), ("V", 13.70, LABEL_Y_TOP),                     # J1
+    ("V", 17.38, LABEL_Y_TOP), ("G", 19.92, LABEL_Y_TOP), ("I", 22.46, LABEL_Y_TOP),
+    ("+", 25.00, LABEL_Y_TOP), ("Q", 27.54, LABEL_Y_TOP),                     # J2
+    ("I", 23.73, LABEL_Y_BOTTOM), ("Q", 26.27, LABEL_Y_BOTTOM),
+    ("G", 28.81, LABEL_Y_BOTTOM), ("5", 31.35, LABEL_Y_BOTTOM),               # J4
+    ("DAC", 5.6, 5.2), ("K-LC5", 35.0, 5.2),
+    ("G=GND V=VCO", 39.6, 8.6), ("+=3V3 5=+5V", 39.6, 11.0),
+    ("PYNQ", 9.0, 44.8),
+    ("[INITIALS]", 9.0, 38.0), ("[BOARD ID]", 9.0, 40.6),
+]
+DOT_R = 0.4
+DOTS = [(19.8, 14.2), (40.2, 39.5)]        # pin-1 markers for U1 and U2
+
+
+def at(x, y):
+    return pcbnew.VECTOR2I(MM(OX + x), MM(OY + y))
+
+
+def pad_offset(fp, num):
+    p, o = fp.FindPadByNumber(num).GetPosition(), fp.GetPosition()
+    return pcbnew.ToMM(p.x - o.x), pcbnew.ToMM(p.y - o.y)
+
+
+def faces(dx, dy, direction):
+    return {"up": dy < -0.1 and abs(dx) < 0.1, "down": dy > 0.1 and abs(dx) < 0.1,
+            "left": dx < -0.1 and abs(dy) < 0.1, "right": dx > 0.1 and abs(dy) < 0.1}[direction]
+
+
+def orient(fp, pad, direction):
+    """Rotate fp so that `pad` lies in `direction` from the footprint origin."""
+    for rot in (0, 90, 180, 270):
+        fp.SetOrientationDegrees(rot)
+        if faces(*pad_offset(fp, pad), direction):
+            return rot
+    sys.exit("%s: no rotation puts pad %s %s" % (fp.GetReference(), pad, direction))
+
+
+def place_two_pad(fp, x, y, pad, direction):
+    orient(fp, pad, direction)
+    fp.SetPosition(at(x, y))
+
+
+def place_header(fp, anchor, pos, direction):
+    other = str(int(anchor) + 1) if fp.FindPadByNumber(str(int(anchor) + 1)) else str(int(anchor) - 1)
+    want = direction if int(other) > int(anchor) else {"left": "right", "right": "left"}[direction]
+    for rot in (0, 90, 180, 270):
+        fp.SetOrientationDegrees(rot)
+        ax, ay = pad_offset(fp, anchor)
+        bx, by = pad_offset(fp, other)
+        if faces(bx - ax, by - ay, want):
+            break
+    ax, ay = pad_offset(fp, anchor)
+    fp.SetPosition(at(pos[0] - ax, pos[1] - ay))
+
+
+def clear_old_graphics(board):
+    """Remove copper text and dots from an earlier run (keeps the Edge.Cuts outline)."""
+    old = [d for d in board.GetDrawings() if d.GetLayer() == pcbnew.F_Cu]
+    for d in old:
+        board.Remove(d)
+    return old                      # caller keeps these alive (see phase1_setup.py)
+
+
+def add_text(board, text, x, y):
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText(text)
+    t.SetLayer(pcbnew.F_Cu)
+    t.SetPosition(at(x, y))
+    t.SetTextSize(pcbnew.VECTOR2I(MM(TEXT_W), MM(TEXT_H)))
+    t.SetTextThickness(MM(TEXT_T))
+    t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+    t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+    board.Add(t)
+
+
+def add_dot(board, x, y):
+    c = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_CIRCLE)
+    c.SetLayer(pcbnew.F_Cu)
+    c.SetCenter(at(x, y))
+    c.SetEnd(at(x + DOT_R, y))
+    c.SetFilled(True)
+    c.SetWidth(0)
+    board.Add(c)
+
+
+def main():
+    board = pcbnew.LoadBoard(BOARD_FILE)
+    fps = {f.GetReference(): f for f in board.GetFootprints()}
+
+    u1 = fps["U1"]
+    u1.SetOrientationDegrees(0)
+    ox, oy = pad_offset(u1, "1")
+    u1.SetPosition(at(U1_PIN1[0] - ox, U1_PIN1[1] - oy))
+    if not pad_offset(u1, "14")[0] > pad_offset(u1, "1")[0]:
+        sys.exit("U1: pin 14 is not to the right of pin 1")
+
+    fps["U2"].SetOrientationDegrees(0)
+    fps["U2"].SetPosition(at(*U2_CENTRE))
+
+    for ref, anchor, pos, direction in HEADERS:
+        place_header(fps[ref], anchor, pos, direction)
+
+    for ref, (x, y, pad, direction) in list(I_SIDE.items()) + list(SHARED.items()):
+        place_two_pad(fps[ref], x, y, pad, direction)
+
+    mirror_dir = {"left": "right", "right": "left", "up": "up", "down": "down"}
+    for i_ref, q_ref in MIRROR.items():
+        x, y, pad, direction = I_SIDE[i_ref]
+        place_two_pad(fps[q_ref], 2 * CENTRE_X - x, y, pad, mirror_dir[direction])
+
+    placed = set(I_SIDE) | set(MIRROR.values()) | set(SHARED) | {"U1", "U2"} | {h[0] for h in HEADERS}
+    missing = sorted(set(fps) - placed)
+    if missing:
+        sys.exit("Not placed: %s" % ", ".join(missing))
+
+    old = clear_old_graphics(board)
+    for text, x, y in TEXTS:
+        add_text(board, text, x, y)
+    for x, y in DOTS:
+        add_dot(board, x, y)
+
+    board.BuildConnectivity()
+    if not pcbnew.SaveBoard(BOARD_FILE, board):
+        sys.exit("SaveBoard failed")
+    print("Placed %d footprints, %d texts, %d dots; removed %d old graphics. Saved %s"
+          % (len(fps), len(TEXTS), len(DOTS), len(old), BOARD_FILE))
+    sys.stdout.flush()
+    os._exit(0)          # skip SWIG teardown (see phase1_setup.py)
+
+
+if __name__ == "__main__":
+    main()
