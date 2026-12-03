@@ -34,8 +34,12 @@ DISTANCES = [
     ("Q st1 feedback to OUTD", "C6", "14", 3.0), ("Q st1 feedback to -IND", "C6", "13", 3.0),
     ("Q st2 feedback to OUTC", "R10", "8", 3.0), ("Q st2 feedback to -INC", "R10", "9", 3.0),
     ("Q st2 feedback to OUTC", "C9", "8", 3.0), ("Q st2 feedback to -INC", "C9", "9", 3.0),
-    ("I st1 input R to -INA", "R2", "2", 3.0), ("I st2 input R to -INB", "R4", "6", 3.0),
-    ("Q st1 input R to -IND", "R7", "13", 3.0), ("Q st2 input R to -INC", "R9", "9", 3.0),
+    # R2/R7: accepted exception. The input has to reach pin 2 (13) down the inside of U1's
+    # row, because pin 1's (14's) output leaves down the outside and the two can't cross on
+    # F.Cu. About 5 mm of track on a virtual-ground node, over solid plane; the alternative is
+    # a B.Cu hop that slots the plane under each input.
+    ("I st1 input R to -INA", "R2", "2", 4.0), ("I st2 input R to -INB", "R4", "6", 3.0),
+    ("Q st1 input R to -IND", "R7", "13", 4.0), ("Q st2 input R to -INC", "R9", "9", 3.0),
     ("U1 decoupling to VDD", "C8", "4", 2.0),
 ]
 # (what, part, other footprint, its pad, limit)

@@ -6611,7 +6611,7 @@
 		)
 		(fill yes)
 		(layer "F.Cu")
-		(uuid "cb984de4-db4b-4f71-8d26-0db235db946d")
+		(uuid "87b2408b-0b39-44da-ba48-5037b6521ec3")
 	)
 	(gr_circle
 		(center 149.2 111.5)
@@ -6622,7 +6622,7 @@
 		)
 		(fill yes)
 		(layer "F.Cu")
-		(uuid "df538c63-cf58-4c95-a33f-3cae0b0b486c")
+		(uuid "601416bc-2346-4876-978c-cf4c8fd08c84")
 	)
 	(gr_rect
 		(start 109 72)
@@ -6638,7 +6638,7 @@
 	(gr_text "DAC"
 		(at 114.6 77.2 0)
 		(layer "F.Cu")
-		(uuid "ce10ba05-0c64-45af-9f8a-4855893f14a8")
+		(uuid "6ad42c09-a187-4754-bd36-11368ff9863f")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6646,10 +6646,10 @@
 			)
 		)
 	)
-	(gr_text "[INITIALS]"
+	(gr_text "JM"
 		(at 118 110 0)
 		(layer "F.Cu")
-		(uuid "62f8e6e0-469b-44b1-a253-23f507e8894f")
+		(uuid "d5572f93-fb64-4ba1-b3e3-4be070152e24")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6657,10 +6657,10 @@
 			)
 		)
 	)
-	(gr_text "[BOARD ID]"
+	(gr_text "IF AMP v2"
 		(at 118 112.6 0)
 		(layer "F.Cu")
-		(uuid "71bd6db1-ff06-44f6-9170-13282feeddae")
+		(uuid "adc13b9d-25c1-4b76-8e49-f641ab660c0d")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6671,7 +6671,7 @@
 	(gr_text "PYNQ"
 		(at 118 116.8 0)
 		(layer "F.Cu")
-		(uuid "d6d1fb79-2286-4ce0-b7bc-4beebff77fa4")
+		(uuid "c19d675c-ffce-4950-9526-a0ff2817f0f6")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6682,7 +6682,7 @@
 	(gr_text "G"
 		(at 120.16 74.95 0)
 		(layer "F.Cu")
-		(uuid "93a3c970-f5d9-4250-aa0b-ecb258f924a8")
+		(uuid "0f483933-114d-4d77-9763-d5d83759030e")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6693,7 +6693,7 @@
 	(gr_text "V"
 		(at 122.7 74.95 0)
 		(layer "F.Cu")
-		(uuid "bb63a63b-ec69-4604-814d-e0c6ece33c7d")
+		(uuid "3fd43ebf-fba3-4525-b2d3-0d512b5247fd")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6704,7 +6704,7 @@
 	(gr_text "V"
 		(at 126.38 74.95 0)
 		(layer "F.Cu")
-		(uuid "3a3a366a-4572-4877-b48d-52d6b5cb9244")
+		(uuid "e3be8058-6f0b-4095-a999-da31c3ba99ba")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6715,7 +6715,7 @@
 	(gr_text "G"
 		(at 128.92 74.95 0)
 		(layer "F.Cu")
-		(uuid "e43cb5c5-81f8-4698-a3c3-10ce76166a03")
+		(uuid "c3388ce4-2a1c-457e-a45e-c5087e99d0b3")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6726,7 +6726,7 @@
 	(gr_text "I"
 		(at 131.46 74.95 0)
 		(layer "F.Cu")
-		(uuid "9e30b2a4-6353-4e4b-9ef5-00577150fb45")
+		(uuid "30238b2b-04bc-4988-b5b6-8f385e3f5ffd")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6737,7 +6737,7 @@
 	(gr_text "I"
 		(at 132.729999 119.1 0)
 		(layer "F.Cu")
-		(uuid "670afb1e-c8aa-4aa4-b8eb-c054bc4639fe")
+		(uuid "26e119ac-1a54-4f6f-b4f6-add07e83cb74")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6748,7 +6748,7 @@
 	(gr_text "+"
 		(at 134 74.95 0)
 		(layer "F.Cu")
-		(uuid "181f8b96-5770-4108-9f23-3b4f176503f7")
+		(uuid "b2645629-944c-456b-a30d-439c62429805")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6759,7 +6759,7 @@
 	(gr_text "Q"
 		(at 135.27 119.1 0)
 		(layer "F.Cu")
-		(uuid "4a470c19-c315-430f-bb0c-e27c964162a1")
+		(uuid "5898724a-4483-45c2-83e7-7cf4d32eef74")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6770,7 +6770,7 @@
 	(gr_text "Q"
 		(at 136.54 74.95 0)
 		(layer "F.Cu")
-		(uuid "14b52166-7d52-4b42-b846-e22a672a8b45")
+		(uuid "6f1e3add-d3db-4b60-90be-b77563f008cd")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6781,7 +6781,7 @@
 	(gr_text "G"
 		(at 137.81 119.1 0)
 		(layer "F.Cu")
-		(uuid "29acef46-c4de-4b87-84a0-86623bb8b54d")
+		(uuid "f31a1e88-0553-4d5b-8e5e-8feb4e05ed99")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6792,7 +6792,7 @@
 	(gr_text "5"
 		(at 140.35 119.1 0)
 		(layer "F.Cu")
-		(uuid "50b2db82-4689-42a6-a92d-10248b1dd2e6")
+		(uuid "095d8bfc-0b04-4849-a534-6d2ecf9b7b22")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6803,7 +6803,7 @@
 	(gr_text "K-LC5"
 		(at 144 77.2 0)
 		(layer "F.Cu")
-		(uuid "fbd8c90c-1d73-40aa-8acd-25c10c9548ca")
+		(uuid "b044af4a-174b-4f37-9812-38bbb38fd8b3")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6814,7 +6814,7 @@
 	(gr_text "G=GND V=VCO"
 		(at 148.6 80.6 0)
 		(layer "F.Cu")
-		(uuid "93988f7e-cc12-4e2e-81f4-bcd2efc7569a")
+		(uuid "9576e56b-3c57-4eff-97d1-54a0affaac5c")
 		(effects
 			(font
 				(size 1.2 1)
@@ -6825,7 +6825,7 @@
 	(gr_text "+=3V3 5=+5V"
 		(at 148.6 83 0)
 		(layer "F.Cu")
-		(uuid "fdf05596-44ad-496a-b5a1-7f13454b14d5")
+		(uuid "f5f44d35-000f-4060-8e96-8d23fd055c8b")
 		(effects
 			(font
 				(size 1.2 1)
