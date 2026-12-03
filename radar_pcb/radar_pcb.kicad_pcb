@@ -6623,6 +6623,28 @@
 			)
 		)
 	)
+	(gr_circle
+		(center 132 86.7)
+		(end 132.4 86.7)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.Cu")
+		(uuid "ea2adf21-5df7-4d54-838b-65bebea3216e")
+	)
+	(gr_circle
+		(center 149.2 111.5)
+		(end 149.6 111.5)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.Cu")
+		(uuid "fd702857-6b28-4876-8e02-48448066f8e8")
+	)
 	(gr_rect
 		(start 109 72)
 		(end 159 122)
