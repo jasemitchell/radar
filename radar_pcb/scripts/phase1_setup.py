@@ -7,7 +7,7 @@ Run with KiCad's bundled Python (KiCad must not have the board open):
 
 Keeps every footprint and its nets; moves all footprints off the board to the right.
 Net-class rules are stored in the .kicad_pro next to the board, which SaveBoard also writes.
-Also writes <board>.kicad_dru with one custom rule (the API cannot set custom rules).
+Also writes <board>.kicad_dru with the custom rules (the API cannot set custom rules).
 Safe to rerun.
 """
 import os
@@ -47,6 +47,13 @@ CUSTOM_RULES = """(version 1)
 (rule "U2 SOT-23-5 pad pitch"
     (condition "A.memberOfFootprint('U2') && B.memberOfFootprint('U2')")
     (constraint clearance (min 0.3mm)))
+
+# Copper text is etched like tracks: lab minimum 0.4 mm width (see phase2_place.py).
+(rule "copper text"
+    (layer outer)
+    (condition "A.Type == 'Text'")
+    (constraint text_thickness (min 0.4mm))
+    (constraint text_height (min 1.6mm)))
 """
 
 # Through-hole pad standard to report against (mm)
