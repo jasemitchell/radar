@@ -3906,7 +3906,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+		(property "Footprint" "radar_local:PinHeader_1x05_P2.54mm_Vertical"
 			(at 45.72 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -4563,7 +4563,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+		(property "Footprint" "radar_local:DIP-14_W7.62mm"
 			(at 69.85 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -4839,7 +4839,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+		(property "Footprint" "radar_local:DIP-14_W7.62mm"
 			(at 105.41 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -5036,7 +5036,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+		(property "Footprint" "radar_local:DIP-14_W7.62mm"
 			(at 149.86 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -6033,7 +6033,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+		(property "Footprint" "radar_local:DIP-14_W7.62mm"
 			(at 105.41 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -6389,7 +6389,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+		(property "Footprint" "radar_local:DIP-14_W7.62mm"
 			(at 149.86 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -7705,7 +7705,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(property "Footprint" "radar_local:PinHeader_1x02_P2.54mm_Vertical"
 			(at 74.93 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -7785,7 +7785,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+		(property "Footprint" "radar_local:PinHeader_1x04_P2.54mm_Vertical"
 			(at 45.72 172.72 0)
 			(hide yes)
 			(show_name no)
