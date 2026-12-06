@@ -104,7 +104,7 @@ TEXTS = [
     # name, top left (x 2-16.5: one line would be ~21 mm, too long for any free area)
     ("JASON", 9.25, 8.2), ("MITCHELL", 9.25, 8.2 + PITCH),
     # bottom left, below the I stage-2 parts; IF AMP V2 ends up near the old PYNQ label.
-] + [(line, 11.05, 32.95 + i * PITCH) for i, line in enumerate(
+] + [(line, 10.95, 32.95 + i * PITCH) for i, line in enumerate(
     ["ID 23118285", "3RD YEAR", "FMCW RADAR", "IF AMP V2"])]
 DOT_R = 0.4
 # Pin-1 markers for U1 and U2. U1's sits outside the row, above-left of pin 1: the stage-1
