@@ -1,0 +1,6 @@
+# KiCad lock files, local history (has its own git repo), caches and backups
+~*.lck
+.history/
+*-backups/
+fp-info-cache
+__pycache__/
