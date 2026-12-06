@@ -4314,7 +4314,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+		(property "Footprint" "radar_local:SOT-23-5_Pads0.55mm"
 			(at 54.61 69.215 0)
 			(hide yes)
 			(show_name no)
