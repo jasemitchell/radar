@@ -5,10 +5,12 @@ tracks and the stitching vias alone. Use after changing VIAS once the board is r
 Run with KiCad's bundled Python (KiCad must not have the board open):
 
     /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
-        scripts/regen_fanout.py [radar_pcb.kicad_pcb]
+        scripts/regen_fanout.py [radar_pcb.kicad_pcb] [--count-changed]
 
 Refuses to run if the group does not hold exactly one via per VIAS entry (so a via you
-moved or added by hand is never silently replaced). Prints any stub not at 0/45/90 degrees.
+moved or added by hand is never silently replaced), unless --count-changed says VIAS gained
+or lost an entry on purpose; then the vias that go and come are listed. Prints any stub not
+at 0/45/90 degrees.
 """
 import math
 import os
@@ -16,7 +18,8 @@ import sys
 
 import pcbnew
 
-sys.argv = sys.argv[:2]
+COUNT_CHANGED = "--count-changed" in sys.argv
+sys.argv = [a for a in sys.argv if a != "--count-changed"][:2]
 import phase3_zones as p3          # noqa: E402 (reads BOARD_FILE from argv)
 
 
@@ -27,8 +30,12 @@ def main():
         sys.exit("expected one '%s' group, found %d" % (p3.GROUP_NAME, len(groups)))
     old = list(groups[0].GetItems())
     n_via = sum(1 for i in old if i.GetClass() == "PCB_VIA")
-    if n_via != len(p3.VIAS):
+    if n_via != len(p3.VIAS) and not COUNT_CHANGED:
         sys.exit("group has %d vias, VIAS has %d: check by hand first" % (n_via, len(p3.VIAS)))
+    def page(v):
+        return "(%.2f, %.2f)" % (pcbnew.ToMM(v.x), pcbnew.ToMM(v.y))
+    before = {page(i.GetPosition()) for i in old if i.GetClass() == "PCB_VIA"}
+    after = {page(p3.at(x, y)) for (x, y), _ in p3.VIAS}
     for item in old:
         board.Remove(item)
     board.Remove(groups[0])
@@ -58,6 +65,9 @@ def main():
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     if not pcbnew.SaveBoard(p3.BOARD_FILE, board):
         sys.exit("SaveBoard failed")
+    if before != after:
+        print("Vias removed (page coordinates): %s" % (", ".join(sorted(before - after)) or "none"))
+        print("Vias added   (page coordinates): %s" % (", ".join(sorted(after - before)) or "none"))
     print("Rebuilt '%s': %d vias; stubs off 0/45/90 degrees: %s"
           % (p3.GROUP_NAME, len(p3.VIAS), ", ".join(bent) or "none"))
     sys.stdout.flush()

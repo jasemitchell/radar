@@ -3,7 +3,10 @@
 Run with KiCad's bundled Python (KiCad must not have the board open):
 
     /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
-        scripts/phase4_stitch.py [radar_pcb.kicad_pcb]
+        scripts/phase4_stitch.py [radar_pcb.kicad_pcb] [--remove-only]
+
+--remove-only takes the stitching vias out and places none (before re-routing, so old vias
+don't sit where new tracks will go; run again without it once routing is done).
 
 Two passes, both placing lab-size GND vias (0.8 mm hole, 1.6 mm pad) only where the via sits
 wholly inside the poured copper on BOTH layers (so it really ties them together and never
@@ -31,7 +34,9 @@ import sys
 import pcbnew
 
 MM = pcbnew.FromMM
-BOARD_FILE = sys.argv[1] if len(sys.argv) > 1 else "radar_pcb.kicad_pcb"
+REMOVE_ONLY = "--remove-only" in sys.argv
+_args = [a for a in sys.argv[1:] if a != "--remove-only"]
+BOARD_FILE = _args[0] if _args else "radar_pcb.kicad_pcb"
 
 OX, OY, SIZE = 109.0, 72.0, 50.0
 VIA_DIA, VIA_DRILL = 1.6, 0.8
@@ -195,6 +200,14 @@ def region_list(fill):
 def main():
     board = pcbnew.LoadBoard(BOARD_FILE)
     old = remove_previous(board)   # noqa: F841 (kept alive until exit)
+    if REMOVE_ONLY:
+        fills(board)
+        if not pcbnew.SaveBoard(BOARD_FILE, board):
+            sys.exit("SaveBoard failed")
+        print("Removed %d stitching via(s); placed none. Saved %s"
+              % (sum(1 for i in old if i.GetClass() == "PCB_VIA"), BOARD_FILE))
+        sys.stdout.flush()
+        os._exit(0)
     group = pcbnew.PCB_GROUP(board)
     group.SetName(GROUP_NAME)
     board.Add(group)

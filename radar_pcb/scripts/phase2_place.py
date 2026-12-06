@@ -12,8 +12,15 @@ Safe to rerun: it replaces the copper text and dots it made before.
 
 Floor plan (see the Phase 2 notes in the commit message for the routing plan):
   top edge    J1 (VCO ramp) | J2 (K-LC5), pin 2 (VCC) on the centre line
-  centre      U1, pin 1 top left; I parts left, Q parts mirrored right
-  below U1    bias network on the centre line, output resistors under pins 7 and 8
+  centre      U1 (SOIC-14), pin 1 top left; I parts left, Q parts mirrored right
+  below U1    bias network and U1 decoupling on the centre line, output resistors under
+              pins 7 and 8
+
+Channel under U1 (between the pad rows, 3.4 mm with radar_local's SOIC pads): -INA, 3.3 V
+and -IND come down from the top; the 3.3 V reaches pin 4 and carries on down to the
+bottom, flanked lower down by the bias tracks from pins 5 and 10/12. Pin 3 joins pin 5
+round the outside of pin 4. Below U1 the two bias tracks join round a U that holds C8,
+R11 and the 3.3 V via to U2.
   bottom edge J4 (PYNQ) with I_OUT/Q_OUT either side of the centre line; LDO block bottom right
 """
 import os
@@ -27,8 +34,11 @@ BOARD_FILE = sys.argv[1] if len(sys.argv) > 1 else "radar_pcb.kicad_pcb"
 OX, OY = 109.0, 72.0     # board top-left corner in KiCad page coordinates
 CENTRE_X = 25.0          # U1's vertical centre line, the I/Q mirror axis
 
-# U1: pin 1 position. Rows are 7.62 mm apart, so U1 is centred on x = 25.
-U1_PIN1 = (CENTRE_X - 3.81, 16.05)
+# U1: pin 1 position. The SOIC's pad rows are 5.15 mm apart (pad centres), so U1 is centred
+# on x = 25; its centre stays at y = 23.67, where the DIP's was. Rows: pin n at y 19.86 + 1.27(n-1).
+U1_CENTRE_Y = 23.67
+U1_PIN1 = (CENTRE_X - 2.575, U1_CENTRE_Y - 3 * 1.27)
+ROW = [None] + [U1_PIN1[1] + 1.27 * i for i in range(7)]     # ROW[n]: y of pins n and 15 - n
 
 # Headers: (ref, anchor pad, anchor position, direction in which pad numbers increase)
 HEADERS = [
@@ -42,16 +52,17 @@ I_SIDE = {
     # Input: J2 pin 3 -> C1 -> R2 in a column above U1's left row; R1 loads I_IN to GND.
     "R1": (19.5, 9.6, "1", "up"),      # 1k, pad 1 = I_IN
     "C1": (21.6, 9.15, "1", "up"),    # 100n, pad 1 = I_IN
-    "R2": (21.6, 12.65, "2", "down"),   # 2.2k, pad 2 = -INA (track runs down U1's left row inside to pin 2)
-    # Stage 1 feedback, bridging pins 1 (OUTA) and 2 (-INA) on the outside of the row
-    "C2": (19.25, 17.32, "2", "up"),   # 33p, pad 2 = OUTA, pad 1 = -INA
-    "R3": (17.4, 17.32, "2", "up"),    # 100k, pad 2 = OUTA, pad 1 = -INA
-    # Stage 2 input, entering pin 6 (-INB) from the left
-    "C3": (14.78, 26.85, "1", "left"),  # 3.3n, pad 1 = OUTA (long track = low impedance)
-    "R4": (18.3, 26.85, "2", "right"),  # 100k, pad 2 = -INB
-    # Stage 2 feedback, bridging pins 6 (-INB) and 7 (OUTB)
-    "C4": (19.25, 30.02, "1", "up"),   # 33p, pad 1 = -INB
-    "R5": (17.4, 30.02, "1", "up"),    # 100k, pad 1 = -INB
+    "R2": (21.6, 12.65, "2", "down"),   # 2.2k, pad 2 = -INA (track runs down the channel under U1 to pin 2)
+    # Stage 1 feedback, bridging pins 1 (OUTA) and 2 (-INA) on the outside of the row: one
+    # pad level with each pin, so both tracks run straight out from the pins
+    "C2": (19.5, (ROW[1] + ROW[2]) / 2, "2", "up"),   # 33p, pad 2 = OUTA, pad 1 = -INA
+    "R3": (17.4, (ROW[1] + ROW[2]) / 2, "2", "up"),   # 100k, pad 2 = OUTA, pad 1 = -INA
+    # Stage 2 input: OUTA runs left past R3, down to C3, then R4 brings it in level with pin 6
+    "C3": (13.6, 23.4, "1", "up"),       # 3.3n, pad 1 = OUTA (long track = low impedance)
+    "R4": (14.5125, ROW[6], "2", "right"),  # 100k, pad 2 = -INB; pad 1 straight below C3 pad 2
+    # Stage 2 feedback, bridging pins 6 (-INB) and 7 (OUTB), like stage 1
+    "C4": (19.5, (ROW[6] + ROW[7]) / 2, "1", "up"),   # 33p, pad 1 = -INB
+    "R5": (17.4, (ROW[6] + ROW[7]) / 2, "1", "up"),   # 100k, pad 1 = -INB
     # Output: pin 7 -> R13 -> J4 pin 4, C14 to GND near J4
     "R13": (21.19, 34.65, "1", "up"),   # 100R, pad 1 = OUTB
     "C14": (21.19, 39.85, "1", "up"),   # 1n, pad 1 = I_OUT
@@ -64,10 +75,13 @@ SHARED = {
     # K-LC5 supply, straight below J2 pin 2 (VCC); VCC pads on the right, GND pads on the left
     "C16": (CENTRE_X, 8.25, "1", "right"),   # 100n, nearest J2
     "C15": (CENTRE_X, 11.0, "1", "right"),  # 10u
-    # U1 decoupling, outside pin 4 (VDD)
-    "C8": (18.25, U1_PIN1[1] + 7.62, "1", "right"),
-    # Bias divider, on the centre line just below U1; the node is R11 pad 2 / C10 pad 1
-    "R11": (CENTRE_X, 34.65, "1", "up"),     # 560k, pad 1 = 3.3 V
+    # U1 decoupling, just below U1 where the 3.3 V leaves the channel (pin 4's outside end
+    # is boxed in by the pin 3-5 bias loop); its GND via sits below pad 2
+    "C8": (24.98, 31.6, "1", "left"),        # 100n, pad 1 = 3.3 V
+    # Bias divider below U1: R11 pad 2 sits on the bias track that closes the U; C10 and
+    # R12 hang below it
+    "R11": (23.97, 34.4, "1", "up"),         # 560k, pad 1 = 3.3 V, below C8 pad 1
+    # (inside the U, 4.4 mm wide, R11 and C8's GND via sit side by side with 0.47 mm gaps)
     "C10": (CENTRE_X, 37.95, "1", "up"),     # 1u, pad 1 = bias
     "R12": (23.0, 38.25, "1", "up"),         # 560k, pad 1 = bias
     # Power block, bottom right: J4 pin 1 (+5V) -> FB1 -> C11/U2 -> C12
@@ -107,9 +121,9 @@ TEXTS = [
 ] + [(line, 10.95, 32.95 + i * PITCH) for i, line in enumerate(
     ["ID 23118285", "3RD YEAR", "FMCW RADAR", "IF AMP V2"])]
 DOT_R = 0.4
-# Pin-1 markers for U1 and U2. U1's sits outside the row, above-left of pin 1: the stage-1
-# input runs down the inside of the row from R2, so the channel corner must stay clear.
-DOTS = [(19.8, 14.45), (40.2, 39.5)]
+# Pin-1 markers for U1 and U2. U1's sits above-left of pin 1, between the OUTA track and the
+# -INA track coming down from R2.
+DOTS = [(21.0, 18.7), (40.2, 39.5)]
 
 
 def at(x, y):

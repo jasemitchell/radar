@@ -49,8 +49,10 @@ VIAS = [
     # R1/R6 (input loads): straight below the GND pad
     ((19.5, 12.13), [("R1", "2", [])]),
     ((30.5, 12.13), [("R6", "2", [])]),
-    # C8 (U1 decoupling): left of the GND pad, inside the stage-1 output pocket
-    ((15.7, 23.67), [("C8", "2", [])]),
+    # C8 (U1 decoupling): straight below the GND pad, inside the bias U under U1
+    ((25.93, 33.6), [("C8", "2", [])]),
+    # U1 pin 11 (VSS, a surface-mount pad now): straight out to the right
+    ((30.2, 23.67), [("U1", "11", [])]),
     # C14 + R12: right of C14 (I_OUT runs round C14's left side to J4); C13 is the mirror
     ((22.5, 40.625), [("C14", "2", []), ("R12", "2", [(23.0, 40.125)])]),
     ((27.5, 40.625), [("C13", "2", [])]),

@@ -1,7 +1,7 @@
 """Build the project footprint library radar_local.pretty with the lab's pad size.
 
 The lab wants every through-hole pad (components, connectors, test pins) to be a
-1.0 mm hole in a 1.8 mm pad, and 0.4 mm between pads (SOT-23-5 gets narrower pads). This copies the stock KiCad footprints we use, changes
+1.0 mm hole in a 1.8 mm pad, and 0.4 mm between pads (SOT-23-5 gets narrower pads; SOIC-14 shorter ones). This copies the stock KiCad footprints we use, changes
 only the through-hole pads (size, and square thermal spokes), and saves them in radar_local.pretty next to the project.
 It also writes the project fp-lib-table entry (plain text: the API has no call for it).
 
@@ -36,9 +36,18 @@ FOOTPRINTS = [
     # lab's 0.4 mm minimum. 0.55 mm pads leave exactly 0.4 mm and still cover the leads
     # (0.5 mm wide at most).
     ("Package_TO_SOT_SMD", "SOT-23-5", "SOT-23-5_Pads0.55mm"),
+    # U1 (MCP6024, SOIC-14): stock pads run 1.5-3.45 mm from the centre line, leaving a
+    # 3.0 mm channel under the body. Three 0.5 mm tracks with 0.4 mm gaps need 3.1 mm
+    # (-IN, 3.3 V and -IN at the top; bias, 3.3 V and bias lower down), so the pads start
+    # at 1.7 mm instead (channel 3.4 mm). The outer end, where the solder fillet forms, is
+    # unchanged, and the pad still covers the whole foot (heel at least 1.73 mm out).
+    ("Package_SO", "SOIC-14_3.9x8.7mm_P1.27mm", "SOIC-14_3.9x8.7mm_P1.27mm_Pad1.75x0.6mm"),
 ]
 # SMD pad width (across the pitch) for footprints whose stock pads sit too close
 SMD_PAD_WIDTH = {"SOT-23-5_Pads0.55mm": 0.55}
+# SMD pad length (along the lead) for footprints whose pads reach too far in: the inner end
+# moves out, the outer end stays where it was
+SMD_PAD_LENGTH = {"SOIC-14_3.9x8.7mm_P1.27mm_Pad1.75x0.6mm": 1.75}
 SMD_GAP = 0.4
 
 FP_LIB_TABLE = """(fp_lib_table
@@ -56,6 +65,14 @@ def make(stock_lib, stock_name, new_name):
         if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and new_name in SMD_PAD_WIDTH:
             s = pad.GetSize(pcbnew.F_Cu)        # x along the lead, y across the pitch
             pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(s.x, MM(SMD_PAD_WIDTH[new_name])))
+        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and new_name in SMD_PAD_LENGTH:
+            s = pad.GetSize(pcbnew.F_Cu)
+            old_len, new_len = s.x, MM(SMD_PAD_LENGTH[new_name])
+            sx, sy = s.x, s.y               # copy: GetSize() is a live reference
+            p = pad.GetFPRelativePosition()
+            side = 1 if p.x > 0 else -1     # pads sit left and right of the centre line
+            pad.SetFPRelativePosition(pcbnew.VECTOR2I(p.x + side * (old_len - new_len) // 2, p.y))
+            pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(new_len, sy))
         if pad.GetAttribute() != pcbnew.PAD_ATTRIB_PTH:
             continue
         pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(MM(PAD), MM(PAD)))
@@ -64,7 +81,10 @@ def make(stock_lib, stock_name, new_name):
         # pin's 1 mm pour clearance at 2.54 mm pitch, leaving GND pins unconnected.
         pad.SetThermalSpokeAngleDegrees(90)
     fp.SetFPID(pcbnew.LIB_ID(LIB_NAME, new_name))
-    if new_name in SMD_PAD_WIDTH:
+    if new_name in SMD_PAD_LENGTH:
+        fp.SetLibDescription(fp.GetLibDescription() + " (copy of %s:%s with %.2f mm long pads, inner ends moved out)"
+                             % (stock_lib, stock_name, SMD_PAD_LENGTH[new_name]))
+    elif new_name in SMD_PAD_WIDTH:
         fp.SetLibDescription(fp.GetLibDescription() + " (copy of %s:%s with %.2f mm wide pads)"
                              % (stock_lib, stock_name, SMD_PAD_WIDTH[new_name]))
     else:
