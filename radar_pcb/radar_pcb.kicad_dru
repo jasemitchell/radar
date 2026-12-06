@@ -1,9 +1,5 @@
 (version 1)
 
-(rule "U2 SOT-23-5 pad pitch"
-    (condition "A.memberOfFootprint('U2') && B.memberOfFootprint('U2')")
-    (constraint clearance (min 0.3mm)))
-
 # Copper text is etched like tracks: lab minimum 0.4 mm width (see phase2_place.py).
 (rule "copper text"
     (layer outer)
