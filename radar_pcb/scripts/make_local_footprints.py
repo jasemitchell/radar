@@ -1,7 +1,7 @@
 """Build the project footprint library radar_local.pretty with the lab's pad size.
 
 The lab wants every through-hole pad (components, connectors, test pins) to be a
-1.0 mm hole in a 1.8 mm pad. This copies the stock KiCad footprints we use, changes
+1.0 mm hole in a 1.8 mm pad, and 0.4 mm between pads (SOT-23-5 gets narrower pads). This copies the stock KiCad footprints we use, changes
 only the through-hole pads (size, and square thermal spokes), and saves them in radar_local.pretty next to the project.
 It also writes the project fp-lib-table entry (plain text: the API has no call for it).
 
@@ -32,7 +32,14 @@ FOOTPRINTS = [
     ("Connector_PinHeader_2.54mm", "PinHeader_1x05_P2.54mm_Vertical", "PinHeader_1x05_P2.54mm_Vertical"),
     # Renamed, because the stock name states a 2.0 mm pad
     ("TestPoint", "TestPoint_THTPad_D2.0mm_Drill1.0mm", "TestPoint_THTPad_D1.8mm_Drill1.0mm"),
+    # U2 (NCP164C): stock pads are 0.6 mm wide at 0.95 mm pitch, a 0.35 mm gap, under the
+    # lab's 0.4 mm minimum. 0.55 mm pads leave exactly 0.4 mm and still cover the leads
+    # (0.5 mm wide at most).
+    ("Package_TO_SOT_SMD", "SOT-23-5", "SOT-23-5_Pads0.55mm"),
 ]
+# SMD pad width (across the pitch) for footprints whose stock pads sit too close
+SMD_PAD_WIDTH = {"SOT-23-5_Pads0.55mm": 0.55}
+SMD_GAP = 0.4
 
 FP_LIB_TABLE = """(fp_lib_table
   (version 7)
@@ -46,6 +53,9 @@ def make(stock_lib, stock_name, new_name):
     if fp is None:
         sys.exit("Not found: %s:%s" % (stock_lib, stock_name))
     for pad in fp.Pads():
+        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and new_name in SMD_PAD_WIDTH:
+            s = pad.GetSize(pcbnew.F_Cu)        # x along the lead, y across the pitch
+            pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(s.x, MM(SMD_PAD_WIDTH[new_name])))
         if pad.GetAttribute() != pcbnew.PAD_ATTRIB_PTH:
             continue
         pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(MM(PAD), MM(PAD)))
@@ -54,8 +64,12 @@ def make(stock_lib, stock_name, new_name):
         # pin's 1 mm pour clearance at 2.54 mm pitch, leaving GND pins unconnected.
         pad.SetThermalSpokeAngleDegrees(90)
     fp.SetFPID(pcbnew.LIB_ID(LIB_NAME, new_name))
-    fp.SetLibDescription(fp.GetLibDescription() + " (copy of %s:%s with %.1f mm hole in %.1f mm pad)"
-                         % (stock_lib, stock_name, DRILL, PAD))
+    if new_name in SMD_PAD_WIDTH:
+        fp.SetLibDescription(fp.GetLibDescription() + " (copy of %s:%s with %.2f mm wide pads)"
+                             % (stock_lib, stock_name, SMD_PAD_WIDTH[new_name]))
+    else:
+        fp.SetLibDescription(fp.GetLibDescription() + " (copy of %s:%s with %.1f mm hole in %.1f mm pad)"
+                             % (stock_lib, stock_name, DRILL, PAD))
     kicad_io().FootprintSave(LIB_DIR, fp)
     return fp
 
@@ -76,6 +90,18 @@ def check(name):
         dims = tuple(round(pcbnew.ToMM(v), 3) for v in (s.x, s.y, d.x, d.y))
         if dims != (PAD, PAD, DRILL, DRILL):
             bad.append((pad.GetNumber(), dims))
+    smd = [p for p in fp.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+    for i, a in enumerate(smd):            # copper gap between SMD pads of different pins
+        for b in smd[i + 1:]:
+            lo, hi = 0.0, 1.0
+            for _ in range(14):
+                mid = (lo + hi) / 2
+                if a.GetEffectiveShape(pcbnew.F_Cu).Collide(b.GetEffectiveShape(pcbnew.F_Cu), MM(mid)):
+                    hi = mid
+                else:
+                    lo = mid
+            if hi < SMD_GAP - 0.001:
+                bad.append(("pads %s-%s" % (a.GetNumber(), b.GetNumber()), "gap %.3f" % hi))
     n = len(fp.Pads())
     print("  %s:%-38s %2d pads  %s" % (LIB_NAME, name, n, "OK" if not bad else "WRONG %s" % bad))
     return not bad

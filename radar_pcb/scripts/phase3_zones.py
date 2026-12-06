@@ -41,25 +41,27 @@ FANOUT_LIMIT = 1.0            # via edge to pad edge
 
 # GND vias: (x, y) board mm -> the pads it serves, and the GND tracks from each pad
 # (points from the pad centre to the via; extra points make a bend). Width STUB_W unless given.
+# Every stub runs at 0, 45 or 90 degrees (lab: horizontal, vertical or 45-degree tracks).
 VIAS = [
-    # C16/C15 (K-LC5 supply caps): one via between their GND pads, 0.6 mm clear of the 3.3 V pads
-    ((23.9, 9.625), [("C16", "2", []), ("C15", "2", [])]),
+    # C16/C15 (K-LC5 supply caps): one via between their GND pads, 0.6 mm clear of the 3.3 V
+    # pads; each stub leaves its pad straight, then 45 degrees in to the via
+    ((23.9, 9.625), [("C16", "2", [(24.225, 9.3)]), ("C15", "2", [(24.225, 9.95)])]),
     # R1/R6 (input loads): straight below the GND pad
     ((19.5, 12.13), [("R1", "2", [])]),
     ((30.5, 12.13), [("R6", "2", [])]),
     # C8 (U1 decoupling): left of the GND pad, inside the stage-1 output pocket
     ((15.7, 23.67), [("C8", "2", [])]),
     # C14 + R12: right of C14 (I_OUT runs round C14's left side to J4); C13 is the mirror
-    ((22.5, 40.7), [("C14", "2", []), ("R12", "2", [])]),
-    ((27.5, 40.7), [("C13", "2", [])]),
+    ((22.5, 40.625), [("C14", "2", []), ("R12", "2", [(23.0, 40.125)])]),
+    ((27.5, 40.625), [("C13", "2", [])]),
     # C10 (bias node cap): below its GND pad
     ((25.0, 40.27), [("C10", "2", [])]),
     # Power block
-    ((38.82, 44.4), [("C11", "1", [])]),
-    ((44.72, 42.17), [("C12", "2", [])]),
+    ((38.82, 44.175), [("C11", "1", [])]),
+    ((44.72, 42.175), [("C12", "2", [])]),
     # U2 pin 2: inside the EN-VIN loop. Pins 1 and 3 sit 0.35 mm either side, so the track
-    # is 0.4 mm and leaves the pad straight before turning to the via.
-    ((37.1, 40.6), [("U2", "2", [(38.0, 41.6)], 0.4)]),
+    # is 0.4 mm and leaves the pad straight before turning 45 degrees to the via.
+    ((37.1, 40.7), [("U2", "2", [(38.0, 41.6)], 0.4)]),
 ]
 
 

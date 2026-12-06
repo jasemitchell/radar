@@ -40,13 +40,9 @@ NETCLASSES = {
 # Net-name patterns for the Power class. "/3.3 V" is today's label; "+3V3" covers a rename.
 POWER_PATTERNS = ["+5V", "GND", "/3.3 V", "+3V3"]
 
-# Custom DRC rules. U2's SOT-23-5 pads are only 0.35 mm apart, which can never meet the
-# 0.4 mm Power clearance; allow the 0.3 mm board minimum between U2's own pads only.
+# Custom DRC rules. (U2 used to need a 0.3 mm exception between its own pads; its
+# radar_local footprint now has 0.55 mm pads, 0.4 mm apart: see make_local_footprints.py.)
 CUSTOM_RULES = """(version 1)
-
-(rule "U2 SOT-23-5 pad pitch"
-    (condition "A.memberOfFootprint('U2') && B.memberOfFootprint('U2')")
-    (constraint clearance (min 0.3mm)))
 
 # Copper text is etched like tracks: lab minimum 0.4 mm width (see phase2_place.py).
 (rule "copper text"
