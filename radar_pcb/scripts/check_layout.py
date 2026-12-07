@@ -48,6 +48,7 @@ TOL = 1000                    # 1 um, in nm
 # Decoupling and supply caps: limit on the routed length itself.
 ROUTED = [
     ("U1 decoupling C8 to VDD", "C8", "U1", "4", 3.0),
+    ("DAC decoupling C18 to VDD", "C18", "U3", "1", 3.0),
     ("LDO input cap C11 to VIN", "C11", "U2", "3", 3.0),
     ("LDO output cap C12 to VOUT", "C12", "U2", "5", 3.0),
     ("K-LC5 100n C16 to J2 VCC", "C16", "J2", "2", 5.0),
@@ -67,7 +68,7 @@ ROUTED = [
     ("I st1 input R2 to -IN", "R2", "U1", "2", -2.5),
     ("Q st1 input R7 to -IN", "R7", "U1", "13", -2.5),
 ]
-PIN1 = [("U1", "1"), ("U2", "1")]
+PIN1 = [("U1", "1"), ("U2", "1"), ("U3", "1")]
 PIN1_RADIUS = 3.0
 
 results = {"FAIL": 0, "NOTE": 0}

@@ -14,8 +14,8 @@ What it does:
   - places J1 (1x06 SPI header, Pmod order), U3 (MCP4921, SOIC-8), C18, R15 and C17
   - replaces every F.Cu text with phase2_place.TEXTS (J1 letters, legend lines, the name moved
     to the bottom-left block); run scripts/pin1_dots.py afterwards for U3's pin-1 dot
-  - adds the "DAC GND fan-out" group: a GND via and short GND tracks for C18, C17 and U3
-    pins 5/7 (as phase3_zones.py does for the rest of the board)
+  - adds the "DAC GND fan-out" group: GND vias and short GND tracks for C18, C17 and U3
+    pins 5/7, each via within 1 mm of its pads (as phase3_zones.py does for the rest of the board)
 
 Floor plan (the signal routes are in scripts/trial_route_dac.py):
   J1 vertical on the left edge, pin 1 level with U3 pin 2 (CS), so pin 2 (DIN) is level with
@@ -51,9 +51,11 @@ TWO_PAD = {                          # ref: (x, y, pad, direction that pad faces
 
 # GND vias (x, y) and the GND tracks to them: pad, then points ending at the via
 FANOUT = [
-    ((11.5, 9.0), [("C18", "2", []), ("C17", "2", [(11.8, 8.7)])]),
-    # right of U3: pins 7 and 5 meet at a via, round the outside of pin 6 (3.3 V)
-    ((16.2, 13.485), [("U3", "7", [(14.93, 12.215)]), ("U3", "5", [(14.93, 14.755)])]),
+    ((11.5, 9.0), [("C18", "2", [])]),
+    ((10.1, 5.55), [("C17", "2", [])]),         # left of C17, 0.4 mm from its pad
+    # right of U3: pins 7 and 5 meet at a via, round the outside of pin 6 (3.3 V); via within
+    # 1 mm of both pads (check_layout.py)
+    ((16.15, 13.485), [("U3", "7", [(14.88, 12.215)]), ("U3", "5", [(14.88, 14.755)])]),
 ]
 
 # Where the pads must end up (board mm), checked after placing
