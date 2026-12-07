@@ -42,7 +42,7 @@ ROW = [None] + [U1_PIN1[1] + 1.27 * i for i in range(7)]     # ROW[n]: y of pins
 
 # Headers: (ref, anchor pad, anchor position, direction in which pad numbers increase)
 HEADERS = [
-    ("J1", "1", (11.16, 5.55), "right"),   # 1 GND, 2 VCO: VCO pin faces J2 pin 5
+    # J1 (now the DAC's 1x06 SPI header) is placed by phase5_dac.py
     ("J2", "2", (CENTRE_X, 5.55), "left"),  # 1 Q, 2 VCC, 3 I, 4 GND, 5 VCO: I/Q symmetric about VCC
     ("J4", "4", (CENTRE_X - 1.27, 44.5), "left"),  # 4 I_OUT, 3 Q_OUT either side of centre; 2 GND, 1 +5V
 ]
@@ -106,24 +106,26 @@ LABEL_Y_TOP, LABEL_Y_BOTTOM = 3.12, 46.9
 PITCH = 2.7                                  # line spacing: 0.7 mm between lines
 TEXTS = [
     # one letter per connector pin; the legend explains them
-    ("G", 11.16, LABEL_Y_TOP), ("V", 13.70, LABEL_Y_TOP),                     # J1
     ("V", 17.38, LABEL_Y_TOP), ("G", 19.92, LABEL_Y_TOP), ("I", 22.46, LABEL_Y_TOP),
     ("+", 25.00, LABEL_Y_TOP), ("Q", 27.54, LABEL_Y_TOP),                     # J2
     ("I", 23.73, LABEL_Y_BOTTOM), ("Q", 26.27, LABEL_Y_BOTTOM),
     ("G", 28.81, LABEL_Y_BOTTOM), ("5", 31.35, LABEL_Y_BOTTOM),               # J4
-    ("DAC", 6.0, 5.55), ("K-LC5", 36.0, 5.55),
+    # J1 (DAC SPI, vertical on the left edge, see phase5_dac.py): letters between the edge
+    # keep-out and the pads; pins 3 and 6 are not connected
+    ("C", 3.0, 12.215), ("D", 3.0, 14.755), ("K", 3.0, 19.835), ("G", 3.0, 22.375),
+    ("DAC", 6.0, 4.3), ("K-LC5", 36.0, 5.55),
     # legend, right column (clear of the Q stage-1 output track at x ~36)
     ("G=GND", 42.5, 9.0), ("V=VCO", 42.5, 9.0 + PITCH),
     ("+=3V3", 42.5, 9.0 + 2 * PITCH), ("5=+5V", 42.5, 9.0 + 3 * PITCH),
-    # name, top left (x 2-16.5: one line would be ~21 mm, too long for any free area)
-    ("JASON", 9.25, 8.2), ("MITCHELL", 9.25, 8.2 + PITCH),
-    # bottom left, below the I stage-2 parts; IF AMP V2 ends up near the old PYNQ label.
+    ("C=CS", 42.5, 9.0 + 4 * PITCH), ("D=DIN", 42.5, 9.0 + 5 * PITCH), ("K=SCK", 42.5, 9.0 + 6 * PITCH),
+    # bottom left, below the I stage-2 parts, name last (the DAC took the top-left corner
+    # where the name was)
 ] + [(line, 10.95, 32.95 + i * PITCH) for i, line in enumerate(
-    ["ID 23118285", "3RD YEAR", "FMCW RADAR", "IF AMP V2"])]
+    ["ID 23118285", "3RD YEAR", "FMCW RADAR", "IF AMP V2", "JASON", "MITCHELL"])]
 DOT_R = 0.4
-# Pin-1 markers for U1 and U2. U1's sits above-left of pin 1, between the OUTA track and the
+# Pin-1 markers for U1, U2 and U3 (U3's sits above-left of pin 1, between J1 and C18). U1's sits above-left of pin 1, between the OUTA track and the
 # -INA track coming down from R2.
-DOTS = [(21.0, 18.7), (40.2, 39.5)]
+DOTS = [(21.0, 18.7), (40.2, 39.5), (6.6, 10.4)]
 
 
 def at(x, y):
