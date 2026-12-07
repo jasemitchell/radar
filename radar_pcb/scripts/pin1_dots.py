@@ -1,4 +1,4 @@
-"""Put the U1 and U2 pin-1 dots (F.Cu) where DOTS in phase2_place.py says, on a routed board.
+"""Put the U1, U2 and U3 pin-1 dots (F.Cu) where DOTS in phase2_place.py says, on a routed board.
 
 The lab wants each IC's orientation marked in copper. phase2_place.py adds the dots too, but
 it also re-places every footprint, so it must not be rerun once the board is routed. This
@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from phase2_place import DOTS, OX, OY, add_dot, at  # noqa: E402
 
 BOARD_FILE = sys.argv[1] if len(sys.argv) > 1 else "radar_pcb.kicad_pcb"
-ICS = ["U1", "U2"]            # same order as DOTS
+ICS = ["U1", "U2", "U3"]            # same order as DOTS
 NEAR = 3.0
 
 
