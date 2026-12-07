@@ -30,6 +30,8 @@ FOOTPRINTS = [
     ("Connector_PinHeader_2.54mm", "PinHeader_1x02_P2.54mm_Vertical", "PinHeader_1x02_P2.54mm_Vertical"),
     ("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical", "PinHeader_1x04_P2.54mm_Vertical"),
     ("Connector_PinHeader_2.54mm", "PinHeader_1x05_P2.54mm_Vertical", "PinHeader_1x05_P2.54mm_Vertical"),
+    # J1: SPI from the FPGA's Pmod port to the MCP4921 DAC, in Pmod pin order
+    ("Connector_PinHeader_2.54mm", "PinHeader_1x06_P2.54mm_Vertical", "PinHeader_1x06_P2.54mm_Vertical"),
     # Renamed, because the stock name states a 2.0 mm pad
     ("TestPoint", "TestPoint_THTPad_D2.0mm_Drill1.0mm", "TestPoint_THTPad_D1.8mm_Drill1.0mm"),
     # U2 (NCP164C): stock pads are 0.6 mm wide at 0.95 mm pitch, a 0.35 mm gap, under the
