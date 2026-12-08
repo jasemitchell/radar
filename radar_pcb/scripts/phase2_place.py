@@ -91,15 +91,13 @@ SHARED = {
 }
 U2_CENTRE = (40.2, 41.6)                    # pin 1 top left
 
-# Copper text on F.Cu: (text, x, y). Text is etched like tracks, so the lab rules
-# apply: strokes at least 0.4 mm (minimum track width), and letters big enough that the
-# gaps inside them are about 0.4 mm too (minimum separation). Capitals only: lowercase
-# loops are too small to etch at these sizes. DRC enforces this: rule "copper text" in
-# radar_pcb.kicad_dru.
-TEXT_T = 0.4
-# KiCad caps the stroke at 25% of the smaller of height and width, so a 0.4 mm stroke
-# needs letters at least 1.6 x 1.6 mm. Everything uses that one size.
-TEXT_H = TEXT_W = 1.6
+# Copper text on F.Cu: (text, x, y). Text is etched like tracks: the lab technician allows
+# 0.3 mm strokes for text (tracks stay at 0.4 mm or more). Capitals only: lowercase loops are
+# too small to etch at these sizes. DRC enforces this: rule "copper text" in radar_pcb.kicad_dru.
+TEXT_T = 0.3
+# KiCad caps the stroke at 25% of the smaller of height and width, so a 0.3 mm stroke
+# needs letters at least 1.2 x 1.2 mm. Everything uses that one size.
+TEXT_H = TEXT_W = 1.2
 # Capitals reach 1.08 mm above centre and 0.92 below (Q's tail 1.07). Pin letters sit in the
 # band between the 2 mm edge keep-out and the header pads (+0.4 mm): J1/J2 at y 5.55, J4 at y 44.5.
 LABEL_Y_TOP, LABEL_Y_BOTTOM = 3.12, 46.9

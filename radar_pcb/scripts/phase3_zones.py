@@ -10,7 +10,7 @@ Pours: one GND zone on B.Cu (the plane) and one on F.Cu, both 2 mm in from the b
 the brief's 0.5 mm is below that), thermal reliefs, islands always removed. Through-hole GND
 pins connect to the B.Cu plane only (DRC rule "THT pads: B.Cu plane only"), with square spokes.
 
-Vias: lab size (0.8 mm hole, 1.6 mm pad). Each SMD GND pad gets one within 1 mm (via edge to
+Vias: 0.5 mm hole, 1.3 mm pad (the lab technician's size; the ELEC0008 sheet said 0.8/1.6). Each SMD GND pad gets one within 1 mm (via edge to
 pad edge) and a short GND track to it, so the pad reaches the plane even where the 1 mm pour
 clearance keeps the F.Cu pour away. The positions leave room for the routes Phase 2 planned
 (see that commit's message). No stitching vias yet: those come in Phase 4, after routing.
@@ -33,8 +33,8 @@ EDGE_KEEPOUT = 2.0
 ZONE_CLEARANCE = 1.0
 ZONE_MIN_WIDTH = 0.4          # no pour slivers thinner than the lab's minimum track
 THERMAL_GAP, THERMAL_SPOKE = 0.5, 0.5
-VIA_DIA, VIA_DRILL = 1.6, 0.8
-STUB_W = 0.8                  # GND (Power class) track width
+VIA_DIA, VIA_DRILL = 1.3, 0.5
+STUB_W = 0.5                  # GND (Power class) track width
 GROUP_NAME = "GND fan-out"
 ZONE_NAMES = {pcbnew.B_Cu: "GND B.Cu", pcbnew.F_Cu: "GND F.Cu"}
 FANOUT_LIMIT = 1.0            # via edge to pad edge

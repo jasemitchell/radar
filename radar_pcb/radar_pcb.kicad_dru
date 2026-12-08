@@ -1,11 +1,12 @@
 (version 1)
 
-# Copper text is etched like tracks: lab minimum 0.4 mm width (see phase2_place.py).
+# Copper text is etched like tracks: 0.3 mm strokes (the technician's minimum for text), and
+# KiCad caps the stroke at a quarter of the letter size, so 1.2 mm letters (see phase2_place.py).
 (rule "copper text"
     (layer outer)
     (condition "A.Type == 'Text'")
-    (constraint text_thickness (min 0.4mm))
-    (constraint text_height (min 1.6mm)))
+    (constraint text_thickness (min 0.3mm))
+    (constraint text_height (min 1.2mm)))
 
 # Through-hole GND pins (U1 pin 11, J1-J4 GND) join the plane on B.Cu. The F.Cu pour cannot
 # reach them with two spokes between neighbouring pins, so it keeps clear of them instead.

@@ -8,7 +8,7 @@ Run with KiCad's bundled Python (KiCad must not have the board open):
 --remove-only takes the stitching vias out and places none (before re-routing, so old vias
 don't sit where new tracks will go; run again without it once routing is done).
 
-Two passes, both placing lab-size GND vias (0.8 mm hole, 1.6 mm pad) only where the via sits
+Two passes, both placing GND vias (0.5 mm hole, 1.3 mm pad: the lab technician's size) only where the via sits
 wholly inside the poured copper on BOTH layers (so it really ties them together and never
 crowds another net), off every pad, off every part's courtyard and off silkscreen:
 
@@ -16,8 +16,8 @@ crowds another net), off every pad, off every part's courtyard and off silkscree
   dropped today because nothing connects it; the final fill (islands removed) keeps it.
 
   1. Edge ring: one via about every RING_PITCH mm on a ring RING_OFFSET in from the board edge
-     (lab: no copper within 2 mm of the edge, so the via's 0.8 mm radius puts its centre at
-     least 2.8 mm in). Where the ring is blocked (connectors, labels) the nearest free spot
+     (lab: no copper within 2 mm of the edge, so the via's 0.65 mm radius puts its centre at
+     least 2.65 mm in). Where the ring is blocked (connectors, labels) the nearest free spot
      within SEARCH mm is used; if there is none the spot is skipped.
   2. Top-ups: every F.Cu pour region (islands the pour would otherwise drop included) of MIN_REGION mm2 or more gets at least 2 vias, plus one
      per PER_VIA mm2 (lab: "several vias" on a large island, to avoid ground loops), each
@@ -39,7 +39,7 @@ _args = [a for a in sys.argv[1:] if a != "--remove-only"]
 BOARD_FILE = _args[0] if _args else "radar_pcb.kicad_pcb"
 
 OX, OY, SIZE = 109.0, 72.0, 50.0
-VIA_DIA, VIA_DRILL = 1.6, 0.8
+VIA_DIA, VIA_DRILL = 1.3, 0.5
 GROUP_NAME = "GND stitching"
 RING_OFFSET = 3.2       # via centre from the board edge
 RING_PITCH = 5.0

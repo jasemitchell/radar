@@ -3,9 +3,10 @@
 Run with KiCad's bundled Python (KiCad must not have the board open):
 
     /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
-        scripts/phase1_setup.py [radar_pcb.kicad_pcb]
+        scripts/phase1_setup.py [radar_pcb.kicad_pcb] [--rules-only]
 
 Keeps every footprint and its nets; moves all footprints off the board to the right.
+--rules-only sets the rules, net classes and custom rules and touches nothing else.
 Net-class rules are stored in the .kicad_pro next to the board, which SaveBoard also writes.
 Also writes <board>.kicad_dru with the custom rules (the API cannot set custom rules).
 Safe to rerun.
@@ -18,24 +19,28 @@ import pcbnew
 
 MM = pcbnew.FromMM
 
-BOARD_FILE = sys.argv[1] if len(sys.argv) > 1 else "radar_pcb.kicad_pcb"
+RULES_ONLY = "--rules-only" in sys.argv
+_args = [a for a in sys.argv[1:] if a != "--rules-only"]
+BOARD_FILE = _args[0] if _args else "radar_pcb.kicad_pcb"
 
 # Board outline: top-left corner and size (mm). Same place as the old outline.
 ORIGIN_X, ORIGIN_Y = 109.0, 72.0
 SIZE = 50.0
 EDGE_WIDTH = 0.1
 
-# Rules (mm)
+# Rules (mm). The lab PCB technician (2026-12-08) allows 0.4 mm tracks, 0.5 mm via holes in
+# 1.3 mm pads and 0.3 mm copper text strokes; the ELEC0008 sheet's 0.8/1.6 mm vias are not needed.
 MIN_CLEARANCE = 0.3
-MIN_TRACK = 0.3
+MIN_TRACK = 0.4
 EDGE_CLEARANCE = 2.0
-VIA_DIA, VIA_DRILL = 1.6, 0.8
-TRACK_WIDTHS = [0.4, 0.5, 0.8, 1.0]      # quick-pick widths in the track-width menu
+VIA_DIA, VIA_DRILL = 1.3, 0.5
+TRACK_WIDTHS = [0.4, 0.5, 0.8]           # quick-pick widths in the track-width menu
 
 NETCLASSES = {
-    # name: (track width, clearance)
-    "Default": (0.4, 0.4),
-    "Power": (0.8, 0.4),
+    # name: (track width, clearance). Power is 0.5 too: the board draws well under 100 mA
+    # (the technician: 3.3 V does not need 0.8 mm); the class is kept for its net patterns.
+    "Default": (0.5, 0.4),
+    "Power": (0.5, 0.4),
 }
 # Net-name patterns for the Power class. "/3.3 V" is today's label; "+3V3" covers a rename.
 POWER_PATTERNS = ["+5V", "GND", "/3.3 V", "+3V3"]
@@ -44,12 +49,13 @@ POWER_PATTERNS = ["+5V", "GND", "/3.3 V", "+3V3"]
 # radar_local footprint now has 0.55 mm pads, 0.4 mm apart: see make_local_footprints.py.)
 CUSTOM_RULES = """(version 1)
 
-# Copper text is etched like tracks: lab minimum 0.4 mm width (see phase2_place.py).
+# Copper text is etched like tracks: 0.3 mm strokes (the technician's minimum for text), and
+# KiCad caps the stroke at a quarter of the letter size, so 1.2 mm letters (see phase2_place.py).
 (rule "copper text"
     (layer outer)
     (condition "A.Type == 'Text'")
-    (constraint text_thickness (min 0.4mm))
-    (constraint text_height (min 1.6mm)))
+    (constraint text_thickness (min 0.3mm))
+    (constraint text_height (min 1.2mm)))
 
 # Through-hole GND pins (U1 pin 11, J1-J4 GND) join the plane on B.Cu. The F.Cu pour cannot
 # reach them with two spokes between neighbouring pins, so it keeps clear of them instead.
@@ -197,6 +203,16 @@ def report(board):
 
 def main():
     board = pcbnew.LoadBoard(BOARD_FILE)
+    if RULES_ONLY:
+        set_rules(board)
+        board.BuildConnectivity()
+        if not pcbnew.SaveBoard(BOARD_FILE, board):
+            sys.exit("SaveBoard failed")
+        write_custom_rules()
+        report(board)
+        print("Saved", BOARD_FILE, "(rules only)")
+        sys.stdout.flush()
+        os._exit(0)
     removed = clear_layout(board)          # keep alive until exit (see clear_layout)
     print("Removed:", {k: len(v) for k, v in removed.items()})
     draw_outline(board)
