@@ -51,8 +51,8 @@ ROUTED = [
     ("DAC decoupling C18 to VDD", "C18", "U3", "1", 3.0),
     ("LDO input cap C11 to VIN", "C11", "U2", "3", 3.0),
     ("LDO output cap C12 to VOUT", "C12", "U2", "5", 3.0),
-    ("K-LC5 100n C16 to J2 VCC", "C16", "J2", "2", 5.0),
-    ("K-LC5 10u C15 to J2 VCC", "C15", "J2", "2", 8.0),
+    ("K-LC5 100n C16 to J2 VCC", "C16", "J2", "4", 5.0),
+    ("K-LC5 10u C15 to J2 VCC", "C15", "J2", "4", 8.0),
 ] + [
     # Feedback and input parts: placement already set their distance (Phase 2 checks), so
     # the limit here is on the detour, the routed length minus the straight line.
