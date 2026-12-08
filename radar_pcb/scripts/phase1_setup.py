@@ -37,10 +37,11 @@ VIA_DIA, VIA_DRILL = 1.3, 0.5
 TRACK_WIDTHS = [0.4, 0.5, 0.8]           # quick-pick widths in the track-width menu
 
 NETCLASSES = {
-    # name: (track width, clearance). Power is 0.5 too: the board draws well under 100 mA
-    # (the technician: 3.3 V does not need 0.8 mm); the class is kept for its net patterns.
-    "Default": (0.5, 0.4),
-    "Power": (0.5, 0.4),
+    # name: (track width, clearance). Everything 0.4 mm: the board draws well under 100 mA (the
+    # technician: 3.3 V does not need 0.8 mm), and at 0.5 mm the tracks on U1's neighbouring
+    # 1.27 mm pin rows leave no room for the bias vias. Power is kept for its net patterns.
+    "Default": (0.4, 0.4),
+    "Power": (0.4, 0.4),
 }
 # Net-name patterns for the Power class. "/3.3 V" is today's label; "+3V3" covers a rename.
 POWER_PATTERNS = ["+5V", "GND", "/3.3 V", "+3V3"]
