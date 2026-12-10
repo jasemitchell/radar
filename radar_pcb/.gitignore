@@ -7,3 +7,7 @@ __pycache__/
 
 # KiCad per-user view settings (layer visibility, zoom); not part of the design
 *.kicad_prl
+
+# DipTrace lock files
+~*.dip~
+~*.dch~
